@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Future Health | Wearable Technology Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            accent: '#3b82f6',
+                            glow: '#60a5fa',
+                            surface: '#1e293b'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .glass-card.active {
+            border-color: rgba(59, 130, 246, 0.8);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+        }
+
+        /* Grid Background */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+        }
+
+        /* Heartbeat Animation for the Hero */
+        .heartbeat-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 3s linear infinite;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .device-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        /* Chart Bar Animations */
+        .chart-bar {
+            transition: all 0.3s ease;
+        }
+        .chart-bar:hover {
+            filter: brightness(1.2);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #60a5fa;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon">
+            <i class="fa-solid fa-info-circle"></i>
+        </div>
+        <div>
+            <h4 class="text-white font-semibold text-sm" id="toast-title">Notification</h4>
+            <p class="text-gray-400 text-xs" id="toast-message">Message here</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-white text-lg"></i>
+                    </div>
+                    <span class="font-display font-bold text-xl tracking-tight text-white">Future<span class="text-blue-400">Health</span></span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#devices" class="hover:text-blue-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Devices</a>
+                        <a href="#simulator" class="hover:text-blue-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Simulator</a>
+                        <a href="#trends" class="hover:text-blue-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Trends</a>
+                     
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <div class="absolute inset-0 bg-grid z-0"></div>
+        
+        <!-- Animated Background Blobs -->
+        <div class="absolute top-20 left-20 w-72 h-72 bg-blue-600/20 rounded-full blur-[100px] animate-pulse-slow"></div>
+        <div class="absolute bottom-20 right-20 w-96 h-96 bg-purple-600/10 rounded-full blur-[120px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                <span class="text-sm text-gray-300">Next Gen Health Monitoring</span>
+            </div>
+            
+            <h1 class="font-display text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                Technology on your <br>
+                <span class="text-gradient">Skin & Wrist</span>
+            </h1>
+            
+            <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-400 font-light">
+                Explore the ecosystem of wearable devices revolutionizing personal healthcare. From smart textiles to advanced biosensors.
+            </p>
+
+            <!-- Interactive Hero Graphic -->
+            <div class="mt-16 relative h-64 w-full max-w-3xl mx-auto glass rounded-2xl p-6 flex items-center justify-between overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                
+                <!-- SVG Visualization -->
+                <svg class="w-full h-full" viewBox="0 0 800 200" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:0" />
+                            <stop offset="50%" style="stop-color:#60a5fa;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:0" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M0,100 Q50,100 100,100 T200,100 T300,100 T400,20 T500,180 T600,100 T700,100 T800,100" 
+                          fill="none" stroke="url(#lineGradient)" stroke-width="3" class="heartbeat-line" />
+                    <path d="M0,100 Q50,100 100,100 T200,100 T300,100 T400,20 T500,180 T600,100 T700,100 T800,100" 
+                          fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.3" />
+                </svg>
+
+                <!-- Floating Stats -->
+                <div class="absolute top-4 left-4 glass px-3 py-1 rounded-lg text-xs text-blue-300 border border-blue-500/20">
+                    <i class="fa-solid fa-bolt mr-1"></i> 98% Accuracy
+                </div>
+                <div class="absolute bottom-4 right-4 glass px-3 py-1 rounded-lg text-xs text-purple-300 border border-purple-500/20">
+                    <i class="fa-solid fa-wifi mr-1"></i> Live Sync
+                </div>
+            </div>
+
+            <div class="mt-12 flex justify-center gap-4">
+                <a href="#devices" class="px-8 py-3 rounded-full bg-white text-slate-900 font-semibold hover:bg-gray-100 transition-colors shadow-lg shadow-white/10">
+                    Explore Devices
+                </a>
+                <a href="#simulator" class="px-8 py-3 rounded-full glass text-white font-semibold hover:bg-white/10 transition-colors border border-white/10">
+                    Try Simulator
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Device Showcase Section -->
+    <section id="devices" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-3xl md:text-4xl font-bold mb-4">The Wearable <span class="text-blue-400">Ecosystem</span></h2>
+                <p class="text-gray-400">Click on any device to reveal its health monitoring capabilities.</p>
+            </div>
+
+            <!-- Device Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8" id="device-grid">
+                <!-- Cards will be injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Device Detail Modal -->
+    <div class="modal-overlay" id="deviceModal">
+        <div class="modal-content relative p-8">
+            <button class="close-btn" onclick="closeModal()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            <div id="modalBody">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Simulator Section -->
+    <section id="simulator" class="py-24 bg-slate-900/50 border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                
+                <!-- Controls -->
+                <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-sm font-semibold mb-4 border border-blue-500/20">
+                        Interactive Lab
+                    </div>
+                    <h2 class="font-display text-4xl font-bold mb-6">Real-time Health <br>Data Simulation</h2>
+                    <p class="text-gray-400 mb-8 text-lg">
+                        Experience how wearable sensors translate biological signals into actionable data. Adjust the parameters to see how devices react to different physical states.
+                    </p>
+
+                    <div class="space-y-6 glass p-6 rounded-2xl">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-sm font-medium text-gray-300">Activity Level</label>
+                                <span id="activity-val" class="text-sm text-blue-400 font-mono">Resting</span>
+                            </div>
+                            <input type="range" id="activity-slider" min="0" max="100" value="10" 
+                                   class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>Sleep</span>
+                                <span>Walk</span>
+                                <span>Run</span>
+                                <span>Sprint</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-sm font-medium text-gray-300">Stress / Cortisol</label>
+                                <span id="stress-val" class="text-sm text-red-400 font-mono">Low</span>
+                            </div>
+                            <input type="range" id="stress-slider" min="0" max="100" value="20" 
+                                   class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-red-500">
+                        </div>
+
+                        <div class="pt-4 border-t border-white/10">
+                            <h4 class="text-sm font-semibold text-gray-300 mb-3">Active Sensors:</h4>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full bg-green-500/10 text-green-400 text-xs border border-green-500/20 sensor-tag" id="sensor-ppg">PPG (Heart Rate)</span>
+                                <span class="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs border border-blue-500/20 sensor-tag" id="sensor-acc">Accelerometer</span>
+                                <span class="px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 text-xs border border-purple-500/20 sensor-tag" id="sensor-temp">Temp</span>
+                                <span class="px-3 py-1 rounded-full bg-yellow-500/10 text-yellow-400 text-xs border border-yellow-500/20 sensor-tag" id="sensor-gsr">GSR (Sweat)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualization Board -->
+                <div class="relative">
+                    <div class="glass rounded-3xl p-8 aspect-square flex flex-col items-center justify-center relative overflow-hidden">
+                        <!-- Background Grid -->
+                        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+                        
+                        <!-- Central Heart Rate Display -->
+                        <div class="relative z-10 text-center mb-8">
+                            <div class="text-6xl font-display font-bold text-white mb-2" id="bpm-display">72</div>
+                            <div class="text-sm text-gray-400 uppercase tracking-widest">BPM</div>
+                        </div>
+
+                        <!-- Dynamic Graph -->
+                        <canvas id="healthCanvas" width="400" height="150" class="w-full h-32 relative z-10"></canvas>
+
+                        <!-- Floating Metrics -->
+                        <div class="grid grid-cols-3 gap-4 w-full mt-8 relative z-10">
+                            <div class="text-center p-3 rounded-xl bg-white/5 border border-white/5">
+                                <div class="text-xs text-gray-400 mb-1">Calories</div>
+                                <div class="text-xl font-bold text-orange-400" id="cal-display">1.2</div>
+                                <div class="text-[10px] text-gray-500">kcal/min</div>
+                            </div>
+                            <div class="text-center p-3 rounded-xl bg-white/5 border border-white/5">
+                                <div class="text-xs text-gray-400 mb-1">O2 Sat</div>
+                                <div class="text-xl font-bold text-cyan-400" id="o2-display">98%</div>
+                            </div>
+                            <div class="text-center p-3 rounded-xl bg-white/5 border border-white/5">
+                                <div class="text-xs text-gray-400 mb-1">Temp</div>
+                                <div class="text-xl font-bold text-yellow-400" id="temp-display">36.6°</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Decorative Elements -->
+                    <div class="absolute -top-4 -right-4 w-24 h-24 bg-blue-500 rounded-full blur-2xl opacity-20"></div>
+                    <div class="absolute -bottom-4 -left-4 w-32 h-32 bg-purple-500 rounded-full blur-2xl opacity-20"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Trends (Data Viz) -->
+    <section id="trends" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass rounded-3xl p-8 md:p-12 border border-white/10">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-8">
+                    <div>
+                        <h2 class="font-display text-3xl font-bold mb-2">Market Growth</h2>
+                        <p class="text-gray-400">Projected adoption of wearable health tech (2020-2026)</p>
+                    </div>
+                    <div class="flex gap-4 mt-4 md:mt-0">
+                        <div class="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity" onclick="toggleDataset('smartwatches')">
+                            <span class="w-3 h-3 rounded-full bg-blue-500 chart-legend" data-type="smartwatches"></span>
+                            <span class="text-sm text-gray-300">Smartwatches</span>
+                        </div>
+                        <div class="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity" onclick="toggleDataset('patches')">
+                            <span class="w-3 h-3 rounded-full bg-purple-500 chart-legend" data-type="patches"></span>
+                            <span class="text-sm text-gray-300">Medical Patches</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Interactive CSS Bar Chart -->
+                <div class="h-64 flex items-end justify-between gap-2 md:gap-4" id="marketChart">
+                    <!-- 2022 -->
+                    <div class="w-full group relative cursor-pointer" onclick="showYearData(2022)">
+                        <div class="flex flex-col justify-end h-full gap-1">
+                            <div class="w-full bg-blue-500/80 rounded-t-sm h-[40%] hover:bg-blue-400 transition-all chart-bar relative group/bar" data-value="40" data-type="smartwatches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">40% Adoption</div>
+                            </div>
+                            <div class="w-full bg-purple-500/80 rounded-t-sm h-[15%] hover:bg-purple-400 transition-all chart-bar relative group/bar" data-value="15" data-type="patches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">15% Adoption</div>
+                            </div>
+                        </div>
+                        <div class="text-center text-xs text-gray-500 mt-2 group-hover:text-white transition-colors">2022</div>
+                    </div>
+                    <!-- 2023 -->
+                    <div class="w-full group relative cursor-pointer" onclick="showYearData(2023)">
+                        <div class="flex flex-col justify-end h-full gap-1">
+                            <div class="w-full bg-blue-500/80 rounded-t-sm h-[55%] hover:bg-blue-400 transition-all chart-bar relative group/bar" data-value="55" data-type="smartwatches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">55% Adoption</div>
+                            </div>
+                            <div class="w-full bg-purple-500/80 rounded-t-sm h-[25%] hover:bg-purple-400 transition-all chart-bar relative group/bar" data-value="25" data-type="patches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">25% Adoption</div>
+                            </div>
+                        </div>
+                        <div class="text-center text-xs text-gray-500 mt-2 group-hover:text-white transition-colors">2023</div>
+                    </div>
+                    <!-- 2024 -->
+                    <div class="w-full group relative cursor-pointer" onclick="showYearData(2024)">
+                        <div class="flex flex-col justify-end h-full gap-1">
+                            <div class="w-full bg-blue-500/80 rounded-t-sm h-[70%] hover:bg-blue-400 transition-all chart-bar relative group/bar" data-value="70" data-type="smartwatches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">70% Adoption</div>
+                            </div>
+                            <div class="w-full bg-purple-500/80 rounded-t-sm h-[40%] hover:bg-purple-400 transition-all chart-bar relative group/bar" data-value="40" data-type="patches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">40% Adoption</div>
+                            </div>
+                        </div>
+                        <div class="text-center text-xs text-gray-500 mt-2 group-hover:text-white transition-colors">2024</div>
+                    </div>
+                    <!-- 2025 -->
+                    <div class="w-full group relative cursor-pointer" onclick="showYearData(2025)">
+                        <div class="flex flex-col justify-end h-full gap-1">
+                            <div class="w-full bg-blue-500/80 rounded-t-sm h-[82%] hover:bg-blue-400 transition-all chart-bar relative group/bar" data-value="82" data-type="smartwatches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">82% Adoption</div>
+                            </div>
+                            <div class="w-full bg-purple-500/80 rounded-t-sm h-[60%] hover:bg-purple-400 transition-all chart-bar relative group/bar" data-value="60" data-type="patches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">60% Adoption</div>
+                            </div>
+                        </div>
+                        <div class="text-center text-xs text-gray-500 mt-2 group-hover:text-white transition-colors">2025</div>
+                    </div>
+                    <!-- 2026 -->
+                    <div class="w-full group relative cursor-pointer" onclick="showYearData(2026)">
+                        <div class="flex flex-col justify-end h-full gap-1">
+                            <div class="w-full bg-blue-500/80 rounded-t-sm h-[95%] hover:bg-blue-400 transition-all chart-bar relative group/bar" data-value="95" data-type="smartwatches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">95% Adoption</div>
+                            </div>
+                            <div class="w-full bg-purple-500/80 rounded-t-sm h-[85%] hover:bg-purple-400 transition-all chart-bar relative group/bar" data-value="85" data-type="patches">
+                                <div class="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs py-1 px-2 rounded border border-white/10 transition-opacity whitespace-nowrap">85% Adoption</div>
+                            </div>
+                        </div>
+                        <div class="text-center text-xs text-gray-500 mt-2 font-bold text-white">2026</div>
+                    </div>
+                </div>
+                
+                <!-- Chart Info Panel -->
+                <div class="mt-6 p-4 rounded-xl bg-white/5 border border-white/10" id="chartInfo">
+                    <p class="text-gray-400 text-sm text-center">Click on any year bar to view detailed market analysis</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-slate-900 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-heart-pulse text-blue-500"></i>
+                        <span class="font-display font-bold text-xl text-white">FutureHealth</span>
+                    </div>
+                    <p class="text-gray-400 max-w-sm">
+                        Empowering humanity through discrete, continuous health monitoring. The future of preventative medicine is on your wrist.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Devices</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-blue-400 transition-colors" onclick="showToast('Navigation', 'Smartwatches section coming soon')">Smartwatches</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition-colors" onclick="showToast('Navigation', 'Smart Patches section coming soon')">Smart Patches</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition-colors" onclick="showToast('Navigation', 'Smart Textiles section coming soon')">Smart Textiles</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition-colors" onclick="showToast('Navigation', 'Smartphones section coming soon')">Smartphones</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-blue-400 transition-colors" onclick="showToast('About Us', 'Learn more about our mission')">About Us</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition-colors" onclick="showToast('Research', 'Access our latest research papers')">Research</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition-colors" onclick="showToast('Privacy', 'View our privacy policy')">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-600 text-sm">&copy; 2026 FutureHealth Inc. All rights reserved.</p>
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="showToast('Social', 'Twitter profile opening...')"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="showToast('Social', 'GitHub repository opening...')"><i class="fa-brands fa-github"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="showToast('Social', 'LinkedIn profile opening...')"><i class="fa-brands fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Data & Configuration ---
+        const devices = [
+            {
+                id: 'smartwatch',
+                name: 'Smartwatch',
+                icon: 'fa-clock',
+                color: 'blue',
+                desc: 'The central hub of wearable tech. Advanced models feature ECG, SpO2, and body temperature sensors.',
+                stats: ['Heart Rate', 'Blood Oxygen', 'Sleep Stages', 'Fall Detection'],
+                image: 'https://cdn.dribbble.com/userupload/19994553/file/original-a22583b3a9699580edabdf1905569112.gif	',
+                details: 'Modern smartwatches have evolved into comprehensive health companions. With FDA-cleared ECG capabilities, they can detect atrial fibrillation and irregular heart rhythms. Blood oxygen monitoring provides insights into respiratory health, while advanced sleep tracking analyzes REM, deep, and light sleep cycles. Fall detection algorithms can automatically contact emergency services, making them invaluable for elderly care.',
+                specs: {
+                    'Battery Life': '18-72 hours',
+                    'Water Resistance': '5ATM / 50m, 10ATM/100m',
+                    'Sensors': 'Health Monitoring, Fitness & Activity Tracking, Environmental & User Interaction',
+                    'Connectivity': 'Bluetooth, WiFi, LTE',
+                    'Compatibility': 'iOS, Android'
+                }
+            },
+            {
+                id: 'smartpatch',
+                name: 'Smart Patch',
+                icon: 'fa-band-aid',
+                color: 'purple',
+                desc: 'Flexible, adhesive biosensors for continuous glucose monitoring (CGM) or hydration tracking.',
+                stats: ['Glucose Levels', 'Hydration', 'UV Exposure', 'Sweat Analysis'],
+                image: 'https://www.grepow.com/ueditor/php/upload/image/20240712/1720782517535720.png',
+                details: 'Smart patches represent the next frontier in non-invasive health monitoring. These flexible, adhesive devices conform to the skin and use micro-needles or interstitial fluid analysis to track glucose levels continuously. Advanced models analyze sweat composition for electrolyte balance, hydration status, and cortisol levels. UV monitoring patches help prevent sun damage by alerting users when exposure limits are reached.',
+                specs: {
+                    'Wear Duration': '7-14 days',
+                    'Water Resistance': 'Showerproof',
+                    'Sensors': 'Physiological Monitoring, Biochemical Sensing, Biomechanical and Activity Monitorin',
+                    'Connectivity': 'Wireless,',
+                    'Application': 'Chest, Arm, or Abdomen'
+                }
+            },
+            {
+                id: 'smarttextile',
+                name: 'Smart Textile',
+                icon: 'fa-shirt',
+                color: 'green',
+                desc: 'Clothing embedded with conductive fibers that monitor muscle activity, posture, and respiration rate.',
+                stats: ['Muscle Oxygen', 'Posture', 'Breathing Rate', 'Movement'],
+                image: 'https://acmemills.com/wp-content/uploads/2025/01/acme13.png',
+                details: 'Smart textiles integrate conductive fibers and sensors directly into fabric, creating clothing that monitors biometric data without bulky devices. Athletes use smart shirts to track muscle oxygenation and prevent overtraining. Posture-correcting garments provide haptic feedback when slouching is detected. Respiration monitoring in smart bras and shirts can detect sleep apnea and stress patterns through breathing analysis.',
+                specs: {
+                    'Material': 'Conductive Silver Fiber Blend',
+                    'Wash Cycles': '50+ washes',
+                    'Sensors': 'EMG, Respiratory, Accelerometer',
+                    'Fit': 'Compression or Regular',
+                    'Use Case': 'Athletic, Medical, Posture'
+                }
+            },
+            {
+                id: 'smartphone',
+                name: 'Smartphone',
+                icon: 'fa-mobile-screen',
+                color: 'orange',
+                desc: 'The ubiquitous health hub using cameras, microphones, and motion sensors for comprehensive tracking.',
+                stats: ['Heart Rate', 'Sleep Analysis', 'Step Counting', 'Mental Health'],
+                image: 'https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/Google_Fit_measuring-respiratory-rate.gif',
+                details: 'Smartphones serve as the central aggregation point for health data from all wearable devices. Beyond connectivity, modern phones feature powerful health capabilities: camera-based heart rate detection through fingertip color changes, cough analysis for respiratory health, sleep tracking through movement and sound analysis, and mental health monitoring through usage patterns and voice analysis. They transform raw data into actionable insights through AI-powered health apps.',
+                specs: {
+                    'Camera': 'Multi-lens Health Analysis',
+                    'Sensors': 'LiDAR, Accelerometer, Gyroscope',
+                    'AI Features': 'Cough Detection, Heart Rate',
+                    'Integration': 'HealthKit, Google Fit',
+                    'Battery Impact': 'Optimized for all-day use'
+                }
+            }
+        ];
+
+        // Market Data
+        const marketData = {
+            2022: {
+                smartwatches: 40,
+                patches: 15,
+                total: 55,
+                growth: 'Baseline year',
+                trend: 'Early adoption phase'
+            },
+            2023: {
+                smartwatches: 45,
+                patches: 25,
+                total: 70,
+                growth: '+45% YoY',
+                trend: 'Rapid expansion'
+            },
+            2024: {
+                smartwatches: 50,
+                patches: 30,
+                total: 80,
+                growth: '+37% YoY',
+                trend: 'Mainstream adoption'
+            },
+            2025: {
+                smartwatches: 55,
+                patches: 30,
+                total: 85,
+                growth: '+29% YoY',
+                trend: 'Market saturation begins'
+            },
+            2026: {
+                smartwatches: 65,
+                patches: 34,
+                total: 99,
+                growth: '+27% CAGR',
+                trend: 'Universal adoption'
+            }
+        };
+
+        // --- Toast Notification System ---
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- Render Device Cards ---
+        const grid = document.getElementById('device-grid');
+        
+        devices.forEach((device, index) => {
+            const card = document.createElement('div');
+            card.className = `glass-card rounded-2xl overflow-hidden relative group`;
+            card.onclick = () => openModal(index);
+            card.innerHTML = `
+                <div class="h-48 overflow-hidden relative">
+                    <img src="${device.image}" alt="${device.name}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                    <div class="absolute top-4 right-4 w-10 h-10 rounded-full bg-${device.color}-500/20 backdrop-blur-md flex items-center justify-center border border-${device.color}-500/30">
+                        <i class="fa-solid ${device.icon} text-${device.color}-400"></i>
+                    </div>
+                </div>
+                <div class="p-6 relative">
+                    <h3 class="text-xl font-bold text-white mb-2">${device.name}</h3>
+                    <p class="text-gray-400 text-sm mb-4 line-clamp-2">${device.desc}</p>
+                    
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        ${device.stats.slice(0, 3).map(stat => `
+                            <span class="px-2 py-1 rounded-md bg-${device.color}-500/10 text-${device.color}-400 text-xs border border-${device.color}-500/20">
+                                ${stat}
+                            </span>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="flex items-center text-${device.color}-400 text-sm font-medium group-hover:translate-x-2 transition-transform">
+                        Learn More <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-${device.color}-500 to-transparent transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // --- Modal Functions ---
+        function openModal(index) {
+            const device = devices[index];
+            const modal = document.getElementById('deviceModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalBody.innerHTML = `
+                <img src="${device.image}" alt="${device.name}" class="device-image">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-${device.color}-500/20 flex items-center justify-center text-${device.color}-400 border border-${device.color}-500/30">
+                        <i class="fa-solid ${device.icon} text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white font-display">${device.name}</h2>
+                        <p class="text-${device.color}-400 text-sm">Health Monitoring Device</p>
+                    </div>
+                </div>
+                
+                <p class="text-gray-300 text-lg leading-relaxed mb-6">${device.details}</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    ${device.stats.map(stat => `
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                            <i class="fa-solid fa-check-circle text-${device.color}-400"></i>
+                            <span class="text-gray-300 text-sm font-medium">${stat}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="flex gap-4">
+                    <button onclick="viewSpecs('${device.id}')" class="flex-1 py-3 rounded-xl bg-${device.color}-600 hover:bg-${device.color}-500 text-white font-semibold transition-colors">
+                        <i class="fa-solid fa-clipboard-list mr-2"></i>View Specifications
+                    </button>
+                    <button onclick="compareDevice('${device.id}')" class="flex-1 py-3 rounded-xl glass text-white font-semibold hover:bg-white/10 transition-colors border border-white/10">
+                        <i class="fa-solid fa-code-compare mr-2"></i>Compare Device
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('deviceModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function viewSpecs(deviceId) {
+            const device = devices.find(d => d.id === deviceId);
+            if (device && device.specs) {
+                let specsHtml = '<div class="mt-4 space-y-3">';
+                for (const [key, value] of Object.entries(device.specs)) {
+                    specsHtml += `
+                        <div class="flex justify-between items-center p-3 rounded-lg bg-white/5 border border-white/10">
+                            <span class="text-gray-400 text-sm">${key}</span>
+                            <span class="text-white font-medium text-sm">${value}</span>
+                        </div>
+                    `;
+                }
+                specsHtml += '</div>';
+                
+                showToast(`${device.name} Specs`, 'Specifications loaded successfully');
+                
+                // Add specs to modal temporarily
+                const modalBody = document.getElementById('modalBody');
+                const existingSpecs = modalBody.querySelector('.specs-section');
+                if (existingSpecs) {
+                    existingSpecs.remove();
+                }
+                
+                const specsSection = document.createElement('div');
+                specsSection.className = 'specs-section animate-fade-in';
+                specsSection.innerHTML = `
+                    <h3 class="text-xl font-bold text-white mt-6 mb-3">Technical Specifications</h3>
+                    ${specsHtml}
+                `;
+                modalBody.appendChild(specsSection);
+                
+                // Scroll to specs
+                specsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function compareDevice(deviceId) {
+            const device = devices.find(d => d.id === deviceId);
+            const otherDevices = devices.filter(d => d.id !== deviceId);
+            
+            let comparisonHtml = `
+                <div class="mt-6 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead>
+                            <tr class="border-b border-white/10">
+                                <th class="pb-3 text-gray-400">Feature</th>
+                                <th class="pb-3 text-${device.color}-400 font-bold">${device.name}</th>
+                                ${otherDevices.map(d => `<th class="pb-3 text-gray-400">${d.name}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody class="space-y-2">
+                            <tr class="border-b border-white/5">
+                                <td class="py-3 text-gray-400">Primary Use</td>
+                                <td class="py-3 text-white">${device.stats[0]}</td>
+                                ${otherDevices.map(d => `<td class="py-3 text-gray-500">${d.stats[0]}</td>`).join('')}
+                            </tr>
+                            <tr class="border-b border-white/5">
+                                <td class="py-3 text-gray-400">Form Factor</td>
+                                <td class="py-3 text-white">Wearable</td>
+                                ${otherDevices.map(d => `<td class="py-3 text-gray-500">Wearable</td>`).join('')}
+                            </tr>
+                            <tr>
+                                <td class="py-3 text-gray-400">Connectivity</td>
+                                <td class="py-3 text-white">Bluetooth/WiFi</td>
+                                ${otherDevices.map(d => `<td class="py-3 text-gray-500">Bluetooth/WiFi</td>`).join('')}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            showToast('Comparison Mode', `Comparing ${device.name} with other devices`);
+            
+            const modalBody = document.getElementById('modalBody');
+            const existingCompare = modalBody.querySelector('.compare-section');
+            if (existingCompare) {
+                existingCompare.remove();
+            }
+            
+            const compareSection = document.createElement('div');
+            compareSection.className = 'compare-section animate-fade-in';
+            compareSection.innerHTML = `
+                <h3 class="text-xl font-bold text-white mt-6 mb-3">Device Comparison</h3>
+                ${comparisonHtml}
+            `;
+            modalBody.appendChild(compareSection);
+            
+            compareSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Close modal on outside click
+        document.getElementById('deviceModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // --- Market Chart Functions ---
+        function showYearData(year) {
+            const data = marketData[year];
+            const infoPanel = document.getElementById('chartInfo');
+            
+            infoPanel.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-white font-bold text-lg">${year} Market Analysis</h3>
+                        <p class="text-gray-400 text-sm mt-1">${data.trend}</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-blue-400">${data.total}%</div>
+                        <div class="text-xs text-gray-500">Total Adoption</div>
+                    </div>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-4">
+                    <div class="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                        <div class="text-blue-400 font-bold">${data.smartwatches}%</div>
+                        <div class="text-xs text-gray-400">Smartwatches</div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-purple-500/10 border border-purple-500/20">
+                        <div class="text-purple-400 font-bold">${data.patches}%</div>
+                        <div class="text-xs text-gray-400">Medical Patches</div>
+                    </div>
+                </div>
+                <div class="mt-3 text-xs text-gray-500">
+                    <i class="fa-solid fa-chart-line mr-1"></i> Growth: ${data.growth}
+                </div>
+            `;
+            
+            // Highlight selected year
+            document.querySelectorAll('#marketChart > div').forEach((div, idx) => {
+                const years = [2022, 2023, 2024, 2025, 2026];
+                if (years[idx] === year) {
+                    div.classList.add('scale-105');
+                    div.querySelector('.text-center').classList.add('text-blue-400', 'font-bold');
+                } else {
+                    div.classList.remove('scale-105');
+                    div.querySelector('.text-center').classList.remove('text-blue-400', 'font-bold');
+                }
+            });
+        }
+
+        let visibleDatasets = {
+            smartwatches: true,
+            patches: true
+        };
+
+        function toggleDataset(type) {
+            visibleDatasets[type] = !visibleDatasets[type];
+            
+            // Update legend appearance
+            const legend = document.querySelector(`[data-type="${type}"]`);
+            if (visibleDatasets[type]) {
+                legend.style.opacity = '1';
+                legend.classList.remove('grayscale');
+            } else {
+                legend.style.opacity = '0.3';
+                legend.classList.add('grayscale');
+            }
+            
+            // Show/hide bars
+            const bars = document.querySelectorAll(`.chart-bar[data-type="${type}"]`);
+            bars.forEach(bar => {
+                if (visibleDatasets[type]) {
+                    bar.style.height = bar.getAttribute('data-value') + '%';
+                    bar.style.opacity = '1';
+                } else {
+                    bar.style.height = '0%';
+                    bar.style.opacity = '0';
+                }
+            });
+            
+            showToast('Chart Updated', `${type === 'smartwatches' ? 'Smartwatches' : 'Medical Patches'} ${visibleDatasets[type] ? 'shown' : 'hidden'}`);
+        }
+
+        // --- Simulator Logic ---
+        const canvas = document.getElementById('healthCanvas');
+        const ctx = canvas.getContext('2d');
+        const activitySlider = document.getElementById('activity-slider');
+        const stressSlider = document.getElementById('stress-slider');
+        
+        // State
+        let targetBPM = 72;
+        let currentBPM = 72;
+        let activityLevel = 10; // 0-100
+        let stressLevel = 20; // 0-100
+        let dataPoints = new Array(50).fill(75); // For the graph
+        
+        // Update Loop
+        function updateSimulation() {
+            // Calculate Target BPM based on inputs
+            // Base 60, + Activity (0-100 adds 0-100), + Stress (adds 0-30)
+            targetBPM = 60 + (activityLevel * 0.9) + (stressLevel * 0.4);
+            
+            // Smooth transition for BPM
+            currentBPM += (targetBPM - currentBPM) * 0.05;
+            
+            // Update Text
+            document.getElementById('bpm-display').innerText = Math.round(currentBPM);
+            
+            // Update Calories (Rough estimate: 1kcal per kg per hour per MET. Simplified here)
+            const met = 1 + (activityLevel / 20); // 1 to 6 MET approx
+            document.getElementById('cal-display').innerText = (met * 1.2).toFixed(1);
+            
+            // Update Temp (Stress raises temp slightly)
+            const temp = 36.5 + (stressLevel * 0.01) + (activityLevel * 0.005);
+            document.getElementById('temp-display').innerText = temp.toFixed(1) + '°';
+            
+            // Update O2 (Drops slightly with extreme exertion)
+            let o2 = 98;
+            if(activityLevel > 80) o2 = 95;
+            if(activityLevel > 95) o2 = 92;
+            document.getElementById('o2-display').innerText = o2 + '%';
+
+            // Update Sensor Tags Active State
+            document.getElementById('sensor-ppg').style.opacity = '1';
+            document.getElementById('sensor-acc').style.opacity = activityLevel > 5 ? '1' : '0.3';
+            document.getElementById('sensor-temp').style.opacity = (activityLevel > 20 || stressLevel > 30) ? '1' : '0.3';
+            document.getElementById('sensor-gsr').style.opacity = stressLevel > 40 ? '1' : '0.3';
+
+            // Graph Logic
+            // Generate a new point based on BPM + Noise
+            const noise = (Math.random() - 0.5) * 10;
+            // Create a "pulse" effect: base line is 50, spike up to BPM
+            // We simulate a waveform: mostly flat, then a spike
+            const time = Date.now() / 1000;
+            const beat = Math.sin(time * (currentBPM / 60) * Math.PI * 2); 
+            
+            // If beat is near peak, draw high, else draw low
+            let yVal = 50; // Baseline
+            if(beat > 0.8) {
+                yVal = 50 + (currentBPM / 3); // Spike
+            } else if (beat > 0) {
+                yVal = 50 - (currentBPM / 10); // Dip
+            }
+            
+            // Add activity noise
+            yVal += (Math.random() - 0.5) * (activityLevel / 5);
+
+            dataPoints.push(yVal);
+            if(dataPoints.length > canvas.width / 4) { // Adjust based on width scaling
+                dataPoints.shift();
+            }
+
+            drawGraph();
+            
+            requestAnimationFrame(updateSimulation);
+        }
+
+        function drawGraph() {
+            // Clear
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Style
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            // Gradient Fill
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, 'rgba(96, 165, 250, 0.5)');
+            gradient.addColorStop(1, 'rgba(96, 165, 250, 0)');
+
+            ctx.beginPath();
+            const step = canvas.width / (dataPoints.length - 1);
+            
+            dataPoints.forEach((point, index) => {
+                const x = index * step;
+                const y = canvas.height - point; // Invert Y
+                if(index === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            
+            ctx.stroke();
+            
+            // Fill area under line
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.lineTo(0, canvas.height);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+        }
+
+        // Event Listeners
+        activitySlider.addEventListener('input', (e) => {
+            activityLevel = parseInt(e.target.value);
+            let label = "Resting";
+            if(activityLevel > 20) label = "Light Activity";
+            if(activityLevel > 50) label = "Moderate Exercise";
+            if(activityLevel > 80) label = "Intense Training";
+            document.getElementById('activity-val').innerText = label;
+        });
+
+        stressSlider.addEventListener('input', (e) => {
+            stressLevel = parseInt(e.target.value);
+            let label = "Low";
+            if(stressLevel > 40) label = "Moderate";
+            if(stressLevel > 75) label = "High";
+            document.getElementById('stress-val').innerText = label;
+        });
+
+        // Start
+        updateSimulation();
+
+        // Initialize with 2024 data
+        showYearData(2024);
+
+    </script>
+</body>
+</html>
